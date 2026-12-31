@@ -19,6 +19,7 @@ public:
 	static std::atomic<bool>	computation_done;	// True if the computation is done.
 	static std::atomic<bool>	reload;				// True if the simulation have to restart.
 	static std::atomic<bool>	waiting;			// True if the renderer is waiting.
+	static std::atomic<bool>	vbo_resize_needed;	// True if particle count changed and VAO must be rebuilt.
 	static SimulationType		simulation_type;	// The type of the simulation.
 	static float				step;				// The time step of the simulation.
 	static float				smoothing_length;	// The smoothing length of the gravitational force.
@@ -28,7 +29,15 @@ public:
 	static float				galaxy_thickness;	// The thickness of the galaxy.
 	static float				galaxies_distance;	// The distance between the galaxies.
 	static float				stars_speed;		// The initial speed of the stars.
-	static float				black_hole_mass;	// The mass of the black hole.
+	static float				black_hole_mass;	// The mass of the black hole / central body.
+	static float				collision_threshold;// Min distance to trigger a debris collision check.
+	static int					fragmentation_count;// Number of fragments generated per collision.
+	static float				time_scale;			// Simulation time acceleration factor.
+	static float				planet_mass;		// Mass of the central body (debris mode).
+	static float				orbit_min_radius;	// Inner orbit radius (debris mode).
+	static float				orbit_max_radius;	// Outer orbit radius (debris mode).
+	static int					total_collisions;	// Total collision count (debris mode).
+	static float				simulation_time;	// Accumulated simulation time (debris mode).
 
 	/**
 	 * @brief Initialize the simulation.

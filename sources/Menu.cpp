@@ -1,10 +1,10 @@
 #include "Menu.hpp"
 #include "Simulator.hpp"
 
-bool			Menu::visible			= true;
-bool			Menu::active			= false;
-bool			Menu::pause				= false;
-SimulationType	Menu::simulation_type	= SimulationType::Galaxy;
+bool			Menu::visible				= true;
+bool			Menu::active				= false;
+bool			Menu::pause					= false;
+SimulationType	Menu::simulation_type		= SimulationType::Galaxy;
 float			Menu::step;
 float			Menu::smoothing_length;
 float			Menu::interaction_rate;
@@ -14,6 +14,12 @@ float			Menu::galaxy_thickness;
 float			Menu::galaxies_distance;
 float			Menu::stars_speed;
 float			Menu::black_hole_mass;
+float			Menu::collision_threshold;
+int				Menu::fragmentation_count;
+float			Menu::time_scale;
+float			Menu::planet_mass;
+float			Menu::orbit_min_radius;
+float			Menu::orbit_max_radius;
 
 void Menu::check_events(const sf::Event& sf_event)
 {
@@ -84,6 +90,20 @@ void Menu::set_default_values()
 		galaxy_diameter		= 10.f;
 		galaxy_thickness	= 10.f;
 		stars_speed			= 185.f;
+		break;
+
+	case SimulationType::Debris:
+		interaction_rate	= 0.01f;
+		nb_stars			= 1000;
+		galaxy_diameter		= 160.f; // unused by create_debris, but needed by random_sphere()
+		galaxy_thickness	= 10.f;
+		stars_speed			= 0.f;
+		collision_threshold	= 2.0f;
+		fragmentation_count	= 3;
+		time_scale			= 1.f;
+		planet_mass			= 50000.f;
+		orbit_min_radius	= 20.f;
+		orbit_max_radius	= 80.f;
 		break;
 
 	default:
@@ -159,6 +179,32 @@ void Menu::universe()
 	ImGui::SliderFloat("##stars_speed", &stars_speed, 0.f, 500.f, "%.1f");
 }
 
+void Menu::debris()
+{
+	ImGui::Text("Number of debris objects");
+	ImGui::SliderInt("##nb_stars", &nb_stars, 100, 5000, NULL, ImGuiSliderFlags_Logarithmic);
+
+	ImGui::NewLine();
+
+	ImGui::Text("Inner orbit radius");
+	ImGui::SliderFloat("##orbit_min_radius", &orbit_min_radius, 5.f, 500.f, "%.0f");
+
+	ImGui::NewLine();
+
+	ImGui::Text("Outer orbit radius");
+	ImGui::SliderFloat("##orbit_max_radius", &orbit_max_radius, 10.f, 1000.f, "%.0f");
+
+	ImGui::NewLine();
+
+	ImGui::Text("Planet mass");
+	ImGui::SliderFloat("##planet_mass", &planet_mass, 1000.f, 1000000.f, "%.0f", ImGuiSliderFlags_Logarithmic);
+
+	ImGui::NewLine();
+
+	ImGui::Text("Fragments per collision");
+	ImGui::SliderInt("##fragmentation_count", &fragmentation_count, 1, 10);
+}
+
 void Menu::display()
 {
 	static std::string pause_button = "Pause";
@@ -173,7 +219,7 @@ void Menu::display()
 		SimulationType temp = simulation_type;
 
 		ImGui::Text("The type of simulation");
-		ImGui::Combo("##simulation_type", reinterpret_cast<int*>(&simulation_type), "Galaxy\0Collision\0Universe");
+		ImGui::Combo("##simulation_type", reinterpret_cast<int*>(&simulation_type), "Galaxy\0Collision\0Universe\0Debris\0");
 
 		if (simulation_type != temp)
 		{
@@ -202,15 +248,39 @@ void Menu::display()
 
 		ImGui::NewLine();
 
+		if (simulation_type == SimulationType::Debris)
+		{
+			ImGui::NewLine();
+
+			title("Real time settings (debris)");
+
+			ImGui::NewLine();
+
+			ImGui::Text("Collision distance threshold");
+			ImGui::SliderFloat("##collision_threshold", &collision_threshold, 0.1f, 20.f, "%.2f");
+
+			ImGui::NewLine();
+
+			ImGui::Text("Time scale");
+			ImGui::SliderFloat("##time_scale", &time_scale, 1.f, 1000.f, "%.0f", ImGuiSliderFlags_Logarithmic);
+
+			ImGui::NewLine();
+
+			ImGui::Text("Simulation time: %.1f", Simulator::simulation_time);
+			ImGui::Text("Total collisions: %d", Simulator::total_collisions);
+			ImGui::Text("Current debris count: %d", static_cast<int>(Computer::positions.size()));
+		}
+
 		title("Applies after restart");
 
 		ImGui::NewLine();
 
 		switch (simulation_type)
 		{
-		case SimulationType::Galaxy: galaxy(); break;
+		case SimulationType::Galaxy:    galaxy();    break;
 		case SimulationType::Collision: collision(); break;
-		case SimulationType::Universe: universe(); break;
+		case SimulationType::Universe:  universe();  break;
+		case SimulationType::Debris:    debris();    break;
 		default: break;
 		}
 

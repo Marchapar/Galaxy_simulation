@@ -11,8 +11,9 @@ class Computer
 public:
 
 	static std::vector<dim::Vector4>	positions;					// The position of the stars.
-	static std::vector<dim::Vector4>	speeds;						// The speed of the stars.
+	static std::vector<dim::Vector4>	speeds;						// The speed of the stars (w = debris generation).
 	static std::vector<dim::Vector4>	accelerations;				// The acceleration of the stars.
+	static std::vector<float>			debris_generations;			// Generation index per debris particle.
 	static cl::Buffer					positions_buffer;			// The OpenCL buffer of the positions.
 	static cl::Buffer					speeds_buffer;				// The OpenCL buffer of the speeds.
 	static cl::Buffer					accelerations_buffer;		// The OpenCL buffer of the accelerations.
@@ -48,6 +49,13 @@ public:
 	 * @param i the index of the galaxy
 	 */
 	static void create_universe(int i);
+
+	/**
+	 * @brief Add a debris object in circular orbit around the central body.
+	 *
+	 * @param i the index of the debris object
+	 */
+	static void create_debris(int i);
 
 	/**
 	 * @brief Initialize the computer.

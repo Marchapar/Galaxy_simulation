@@ -10,7 +10,8 @@ enum class SimulationType : int
 {
 	Galaxy		= 0,	// A unique galaxy.
 	Collision	= 1,	// Two galaxies colliding.
-	Universe	= 2		// The big bang.
+	Universe	= 2,	// The big bang.
+	Debris		= 3		// Space debris in orbit (Kessler syndrome).
 };
 
 /**
@@ -33,6 +34,12 @@ public:
 	static float			galaxies_distance;	// The distance between the galaxies.
 	static float			stars_speed;		// The initial speed of the stars.
 	static float			black_hole_mass;	// The mass of the black hole.
+	static float			collision_threshold;// Min distance to trigger a debris collision check.
+	static int				fragmentation_count;// Number of fragments generated per collision.
+	static float			time_scale;			// Simulation time acceleration factor.
+	static float			planet_mass;		// Mass of the central body (debris mode).
+	static float			orbit_min_radius;	// Inner orbit radius (debris mode).
+	static float			orbit_max_radius;	// Outer orbit radius (debris mode).
 
 	/**
 	 * @brief Handle the events of the menu.
@@ -77,6 +84,11 @@ public:
 	 * @brief Show the universe settings.
 	 */
 	static void universe();
+
+	/**
+	 * @brief Show the debris settings.
+	 */
+	static void debris();
 
 	/**
 	 * @brief Show the settings.
